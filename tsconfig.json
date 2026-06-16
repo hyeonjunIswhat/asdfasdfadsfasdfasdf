@@ -1,0 +1,6 @@
+{
+  "name": "의성군 AI 업무발굴 시스템",
+  "description": "의성군 공무원들의 업무를 분석하고, 인공지능(AI)을 통해 도입 및 자동화 가능한 맞춤형 후보 과제를 발굴·제안하는 지능형 업무 진단 서비스입니다.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

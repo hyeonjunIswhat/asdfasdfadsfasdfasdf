@@ -1,0 +1,197 @@
+import { useEffect } from "react";
+import { motion } from "motion/react";
+import { ArrowLeft, ArrowRight, CornerDownRight, Landmark, Tag, UserCheck, ShieldCheck } from "lucide-react";
+import { deptData, domainLabels } from "../data";
+
+interface DeptSelectScreenProps {
+  userName: string;
+  domain: string;
+  department: string;
+  onChangeUserName: (name: string) => void;
+  onChangeDomain: (domain: string) => void;
+  onChangeDept: (dept: string) => void;
+  onNext: () => void;
+  onBack: () => void;
+  badgeLabel?: string;
+}
+
+export default function DeptSelectScreen({
+  userName,
+  domain,
+  department,
+  onChangeUserName,
+  onChangeDomain,
+  onChangeDept,
+  onNext,
+  onBack,
+  badgeLabel = "공직자",
+}: DeptSelectScreenProps) {
+  // If domain is changed, reset department to check security
+  useEffect(() => {
+    if (domain && !deptData[domain]?.includes(department)) {
+      onChangeDept("");
+    }
+  }, [domain]);
+
+  const isFormValid = domain !== "" && department !== "";
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, x: 20 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: -20 }}
+      className="w-full max-w-2xl mx-auto flex-1 flex flex-col py-2"
+    >
+      {/* Progress tracking bar */}
+      <div className="mb-6">
+        <div className="flex justify-between items-center mb-2">
+          <span className="inline-flex items-center px-4 py-1.5 bg-[#d6e4f0] text-[#00375e] rounded-full text-[12px] font-bold">
+            🗳 {badgeLabel}
+          </span>
+          <span className="font-semibold text-[13px] text-[#00375e] bg-[#d6e4f0]/40 px-2.5 py-0.5 rounded-full">
+            2 / 5 단계
+          </span>
+        </div>
+        <div className="w-full h-1.5 bg-[#d6e4f0] rounded-full overflow-hidden">
+          <div className="w-[40%] h-full bg-[#00375e] transition-all duration-300" />
+        </div>
+      </div>
+
+      {/* Main instructions */}
+      <section className="mb-6">
+        <h2 className="font-headline-display text-[24px] font-bold text-[#1a1c1f] mb-2 tracking-tight">
+          소속 부서를 선택해 주세요.
+        </h2>
+        <p className="text-[14px] leading-5 text-[#42474f]">
+          정교한 의성군 맞춤형 행정 데이터 및 AI 업무 유효성 진단을 실행하고자 근무 중이신 부서 정보 입력을 부탁드립니다.
+        </p>
+      </section>
+
+      {/* Form Fields container */}
+      <div className="space-y-4.5 mb-10">
+        {/* Domain Selection 드롭다운 */}
+        <div className="space-y-2">
+          <label className="text-[13px] font-semibold text-[#00375e] ml-1 flex items-center gap-1.5">
+            <Tag className="w-4 h-4" />
+            업무 행정 영역
+          </label>
+          <div className="relative">
+            <select
+              value={domain}
+              onChange={(e) => {
+                onChangeDomain(e.target.value);
+                onChangeDept(""); // Reset dept
+              }}
+              className="w-full h-12 px-4 bg-white border border-[#c2c7d0] rounded-xl focus:border-[#1f4e79] focus:ring-2 focus:ring-[#00375e]/15 outline-none transition-all text-[15px] appearance-none text-[#1a1c1f] cursor-pointer"
+            >
+              <option value="" disabled>업무 영역을 선택하세요</option>
+              {Object.keys(domainLabels).map((key) => (
+                <option key={key} value={key}>
+                  {domainLabels[key]}
+                </option>
+              ))}
+            </select>
+            <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500">
+              <CornerDownRight className="w-4 h-4" />
+            </div>
+          </div>
+        </div>
+
+        {/* Section dropdown department */}
+        <div className={`space-y-2 transition-opacity duration-300 ${domain ? "opacity-100" : "opacity-40 pointer-events-none"}`}>
+          <label className="text-[13px] font-semibold text-[#00375e] ml-1 flex items-center gap-1.5">
+            <Landmark className="w-4 h-4" />
+            상세 부서명
+          </label>
+          <div className="relative">
+            <select
+              value={department}
+              disabled={!domain}
+              onChange={(e) => onChangeDept(e.target.value)}
+              className="w-full h-12 px-4 bg-white border border-[#c2c7d0] rounded-xl focus:border-[#1f4e79] focus:ring-2 focus:ring-[#00375e]/15 outline-none transition-all text-[15px] appearance-none text-[#1a1c1f] cursor-pointer disabled:bg-slate-50 disabled:cursor-not-allowed"
+            >
+              <option value="" disabled>부서를 선택하세요</option>
+              {domain &&
+                deptData[domain].map((dept) => (
+                  <option key={dept} value={dept}>
+                    {dept}
+                  </option>
+                ))}
+            </select>
+            <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500">
+              <CornerDownRight className="w-4 h-4" />
+            </div>
+          </div>
+        </div>
+
+        {/* Optional Name Input */}
+        <div className="pt-2 space-y-2">
+          <div className="flex justify-between items-center ml-1">
+            <label className="text-[13px] font-semibold text-[#00375e] flex items-center gap-1.5">
+              <UserCheck className="w-4 h-4" />
+              성명 <span className="text-[#72777f] font-normal">(선택사항)</span>
+            </label>
+            <span className="px-2 py-0.5 bg-slate-100 text-[11px] rounded text-slate-600 font-bold uppercase tracking-tight">
+              Optional
+            </span>
+          </div>
+          <div className="relative">
+            <input
+              type="text"
+              value={userName}
+              onChange={(e) => onChangeUserName(e.target.value)}
+              placeholder="답변 후 심층 면담을 원하시면 자유롭게 입력해 주세요"
+              className="w-full h-12 px-4 bg-white border border-[#c2c7d0] rounded-xl focus:border-[#1f4e79] focus:ring-2 focus:ring-[#00375e]/15 outline-none transition-all text-[15px]"
+            />
+          </div>
+          <p className="text-[11px] text-[#72777f] px-1">
+            * 1단계 완료 후 AI 업무 후보과제 상세 보고서 조율/연계 심층면담 관심 공직자님만 기입해주시면 됩니다.
+          </p>
+        </div>
+      </div>
+
+      {/* Illustrative Legal & Data Safety Badge */}
+      <div className="p-4 bg-[#ebf3fb]/60 rounded-xl flex items-start gap-3 border border-[#d6e4f0] mb-8">
+        <span className="p-2 bg-[#1f4e79]/10 rounded-full text-[#1f4e79] mt-0.5">
+          <ShieldCheck className="w-5 h-5 fill-sky-100" />
+        </span>
+        <div className="flex-1">
+          <span className="font-bold text-[13px] text-[#00375e] block mb-0.5">안전한 데이터 보증 정책</span>
+          <p className="text-[12px] leading-4 text-[#42474f] break-keep">
+            입력해주신 직위, 소속부서, 실명 등의 프로필은 전적으로 의성군의 인공지능 업무 자동화 촉진 전략 수립을 위한 내부 통계 및 백엔드 지적 기획 분석 설계 용도로만 한전되어 안전하게 소거 및 보안 처리됩니다.
+          </p>
+        </div>
+      </div>
+
+      {/* Floating Bottom Navigation buttons */}
+      <div className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-[#c2c7d0] p-4 flex justify-center shadow-lg">
+        <div className="w-full max-w-md flex gap-3 h-12">
+          {/* Back Action button */}
+          <button
+            type="button"
+            className="flex-1 flex items-center justify-center gap-1 bg-[#d6e4f0]/60 hover:bg-[#d6e4f0]/90 text-[#00375e] font-semibold text-[15px] rounded-xl transition-colors active:scale-95 cursor-pointer"
+            onClick={onBack}
+          >
+            <ArrowLeft className="w-4 h-4" />
+            이전
+          </button>
+
+          {/* Next Action button */}
+          <button
+            type="button"
+            disabled={!isFormValid}
+            className={`flex-1 flex items-center justify-center gap-1 font-semibold text-[15px] rounded-xl transition-all shadow-sm ${
+              isFormValid
+                ? "bg-[#00375e] text-white hover:bg-[#1f4e79] active:scale-95 cursor-pointer"
+                : "bg-slate-200 text-slate-400 cursor-not-allowed"
+            }`}
+            onClick={onNext}
+          >
+            다음 단계
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
